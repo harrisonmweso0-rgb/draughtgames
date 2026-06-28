@@ -1,0 +1,1671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Luxury Draughts Arena Pro - Brazilian Rules Master</title>
+    <style>
+        :root {
+            --gold: #d4af37;
+            --dark-gold: #aa841c;
+            --bg: #0f0f12;
+            --surface: #1a1a24;
+            --surface-card: #252533;
+            --text: #ffffff;
+            --text-muted: #a0a0b8;
+            --red: #e74c3c;
+            --green: #2ecc71;
+            --blue: #3498db;
+            --purple: #9b59b6;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .app-wrapper {
+            width: 100%;
+            max-width: 1200px;
+            padding: 10px;
+            box-sizing: border-box;
+        }
+
+        header {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding: 15px;
+            background: var(--surface);
+            border-radius: 12px;
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            margin-bottom: 15px;
+        }
+
+        @media (min-width: 480px) {
+            header {
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+            }
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--gold);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            text-align: center;
+        }
+
+        .user-badge {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .balance-container {
+            display: flex;
+            gap: 8px;
+        }
+
+        .balance-display {
+            background: rgba(212, 175, 55, 0.15);
+            padding: 6px 14px;
+            border-radius: 20px;
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .balance-locked {
+            background: rgba(231, 76, 60, 0.15);
+            padding: 6px 14px;
+            border-radius: 20px;
+            border: 1px solid var(--red);
+            color: var(--red);
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .announcement-banner {
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.2), rgba(170, 132, 28, 0.2));
+            border: 1px solid var(--gold);
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 14px;
+            line-height: 1.5;
+            color: #fff;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .screen { display: none; }
+        .screen.active { display: grid; gap: 15px; }
+
+        .auth-container {
+            max-width: 420px;
+            margin: 30px auto;
+            background: var(--surface);
+            padding: 25px;
+            border-radius: 16px;
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+            text-align: center;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid #3a3a4f;
+            border-radius: 8px;
+            color: #fff;
+            box-sizing: border-box;
+            font-size: 15px;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--gold);
+            outline: none;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, var(--gold), var(--dark-gold));
+            border: none;
+            border-radius: 8px;
+            color: #000;
+            font-weight: bold;
+            font-size: 15px;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.2s ease;
+        }
+
+        button:active { transform: scale(0.98); }
+        .btn-secondary { background: #3a3a4f; color: #fff; }
+        .btn-danger { background: linear-gradient(135deg, #e74c3c, #c0392b); color: white; }
+        .btn-success { background: linear-gradient(135deg, #2ecc71, #27ae60); color: black; }
+        .btn-purple { background: linear-gradient(135deg, #9b59b6, #8e44ad); color: white; }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        @media (min-width: 850px) {
+            .dashboard-grid { grid-template-columns: 2fr 1fr; }
+        }
+
+        .panel {
+            background: var(--surface);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid #252533;
+            box-sizing: border-box;
+        }
+
+        #game-layout {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        #board {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            grid-template-rows: repeat(8, 1fr);
+            width: 100%;
+            max-width: 450px;
+            aspect-ratio: 1;
+            border: 4px solid #222;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+            background-color: #b58863;
+        }
+
+        .cell {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            aspect-ratio: 1;
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        .light-tile { background-color: #f0d9b5; }
+        .dark-tile { background-color: #b58863; }
+
+        .piece {
+            width: 80%;
+            height: 80%;
+            border-radius: 50%;
+            box-shadow: inset 0 0 8px rgba(0,0,0,0.6), 0 3px 5px rgba(0,0,0,0.4);
+            cursor: pointer;
+            box-sizing: border-box;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .p-red { background: radial-gradient(circle, #ff4d4d, #ba1818); }
+        .p-black { background: radial-gradient(circle, #4f5f6f, #111b24); border: 1px solid #333; }
+        .king::after {
+            content: "👑";
+            font-size: 18px;
+            text-shadow: 0 1px 2px black;
+        }
+        .selected { border: 3px solid var(--gold); transform: scale(1.05); }
+
+        .chat-box {
+            height: 200px;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid #252533;
+            border-radius: 8px;
+            padding: 12px;
+            overflow-y: auto;
+            margin-bottom: 10px;
+        }
+
+        .chat-msg { margin-bottom: 8px; font-size: 13px; }
+        .chat-msg .author { color: var(--gold); font-weight: bold; }
+
+        .tab-menu { display: flex; gap: 8px; margin-bottom: 15px; flex-wrap: wrap; }
+        .tab-btn { background: #252533; color: white; padding: 10px 14px; border-radius: 6px; width: auto; font-size: 13px;}
+        .tab-btn.active { background: var(--gold); color: black; }
+        .hidden { display: none !important; }
+        
+        .stat-box {
+            background: var(--surface-card);
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            border-left: 4px solid var(--gold);
+        }
+
+        .shot-clock-banner {
+            background: rgba(231, 76, 60, 0.15);
+            border: 2px solid var(--red);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            max-width: 450px;
+            box-sizing: border-box;
+            justify-content: center;
+        }
+
+        .user-mgmt-row {
+            display: flex;
+            flex-direction: column;
+            background: rgba(0,0,0,0.2);
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            gap: 10px;
+            border: 1px solid #252533;
+        }
+        @media(min-width: 600px) {
+            .user-mgmt-row { flex-direction: row; justify-content: space-between; align-items: center; }
+        }
+
+        .proof-preview {
+            max-width: 100%;
+            max-height: 140px;
+            border-radius: 6px;
+            margin-top: 8px;
+            border: 1px solid #3a3a4f;
+            display: block;
+            cursor: pointer;
+        }
+        .admin-sub-section {
+            background: rgba(0,0,0,0.15);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            border: 1px solid #252533;
+        }
+
+        .tournament-card {
+            background: var(--surface-card);
+            border: 1px solid #3a3a4f;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 12px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-wrapper">
+    <header id="main-header" class="hidden">
+        <div class="logo">Luxury Draughts Pro</div>
+        <div class="user-badge">
+            <span id="admin-badge" class="hidden" style="color:var(--red); font-weight:bold; font-size:13px;">[SUPER ADMIN]</span>
+            <span id="display-email" style="font-size:13px; color:var(--text-muted);">user@domain.com</span>
+            <div class="balance-container">
+                <div class="balance-display"><span id="balance-val">0.00</span> USDT</div>
+                <div class="balance-locked" title="Locked Tournament Funds"><span id="balance-locked-val">0.00</span>🔒</div>
+            </div>
+            <button onclick="signOut()" style="width:auto; padding: 6px 12px; font-size:12px; margin:0;" class="btn-secondary">Logout</button>
+        </div>
+    </header>
+
+    <div id="public-announcement-wrapper" class="announcement-banner hidden">
+        <span class="ann-icon">📢 SYSTEM NOTICE:</span>
+        <span id="public-announcement-text">Welcome to the platform!</span>
+    </div>
+
+    <div id="screen-auth" class="screen active">
+        <div class="auth-container">
+            <h2 id="auth-title" style="color:var(--gold); margin-top:0;">Luxury Draughts Gate</h2>
+            <div class="form-group">
+                <label>Email Address</label>
+                <input type="email" id="auth-email" placeholder="example@mail.com">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="auth-password" placeholder="••••••••">
+            </div>
+            <button onclick="processAuth()">Sign In / Sign Up</button>
+            <p style="font-size: 11px; color: var(--text-muted); margin-top: 15px;">Use <strong>harrisonmweso0@gmail.com</strong> for Super Admin rule access.</p>
+        </div>
+    </div>
+
+    <div id="screen-dashboard" class="screen">
+        <div class="tab-menu">
+            <button class="tab-btn active" onclick="switchTab('lobby')">Lobby Arena</button>
+            <button class="tab-btn" onclick="switchTab('tournaments')">Tournaments Arena</button>
+            <button class="tab-btn" onclick="switchTab('finance')">Wallets & Funds</button>
+            <button class="tab-btn" onclick="switchTab('support')">Support Desk</button>
+            <button id="tab-admin" class="tab-btn hidden" style="background:#7f1d1d;" onclick="switchTab('admin')">Admin Controls</button>
+        </div>
+
+        <div class="dashboard-grid">
+            <div class="panel">
+                <div id="tab-ctx-lobby" class="tab-content">
+                    <h3>Free Brazilian AI Engine</h3>
+                    <button onclick="launchGame('ai')">Play vs Brazilian AI (Free)</button>
+                    
+                    <hr style="border-color:#252533; margin:25px 0;">
+                    
+                    <h3>Premium Wager Matchmaking</h3>
+                    <div id="premium-match-locked" class="stat-box" style="border-left-color: var(--red);">
+                        🔒 Premium features locked. Place a standard wallet deposit to unlock matchmaking.
+                    </div>
+                    <div id="premium-match-unlocked" class="hidden">
+                        <p style="color:var(--text-muted); font-size:14px;">Invite active players by email handle.</p>
+                        <div style="display:flex; gap:10px; margin-bottom:15px; flex-wrap: wrap;">
+                            <input type="text" id="wager-opponent" placeholder="Opponent Email" style="flex: 1; min-width:150px;">
+                            <input type="number" id="wager-amount" placeholder="Wager (USDT)">
+                        </div>
+                        <button onclick="launchGame('pvp')">Launch Wager Challenge</button>
+                    </div>
+                </div>
+
+                <div id="tab-ctx-tournaments" class="tab-content hidden">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                        <h3>Championship Tournaments</h3>
+                        <button onclick="toggleTournamentCreationForm()" class="btn-purple" style="width: auto; padding: 8px 15px;">Host Tournament</button>
+                    </div>
+
+                    <div id="tournament-creation-block" class="admin-sub-section hidden" style="margin-top:15px; border-left: 4px solid var(--purple);">
+                        <h4 style="color:var(--purple); margin-top:0;">🏆 Setup New Arena Tournament</h4>
+                        <div class="form-group">
+                            <label>Tournament Title Name</label>
+                            <input type="text" id="tourney-title" placeholder="e.g., Malawi Independence Grand Cup">
+                        </div>
+                        <div class="form-group">
+                            <label>Total Wager Prize Pool Staked (USDT)</label>
+                            <input type="number" id="tourney-prize-pool" placeholder="Amount to lock from your wallet balance">
+                        </div>
+                        
+                        <h5 style="margin-bottom: 5px; color: var(--gold);">Tiered Prize Distribution Percentages (Must total 100%)</h5>
+                        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 15px;">
+                            <div>
+                                <label>1st Place (%)</label>
+                                <input type="number" id="tourney-p1" value="50">
+                            </div>
+                            <div>
+                                <label>2nd Place (%)</label>
+                                <input type="number" id="tourney-p2" value="30">
+                            </div>
+                            <div>
+                                <label>3rd Place (%)</label>
+                                <input type="number" id="tourney-p3" value="20">
+                            </div>
+                        </div>
+
+                        <div style="display: flex; gap:10px;">
+                            <button onclick="executeHostCreateTournament()" class="btn-success">Deploy & Lock Funds</button>
+                            <button onclick="toggleTournamentCreationForm()" class="btn-secondary" style="margin:0;">Cancel</button>
+                        </div>
+                    </div>
+
+                    <h4 style="margin-top: 25px;">Active & Historical Tournaments Ledger</h4>
+                    <div id="tournaments-list-root"></div>
+                </div>
+
+                <div id="tab-ctx-finance" class="tab-content hidden">
+                    <h3>Deposit Gateway</h3>
+                    <div class="form-group">
+                        <label>Select Financial Method</label>
+                        <select id="deposit-method" onchange="updateDepositDetailsUI()">
+                            <option value="usdt">USDT TRC-20 Crypto Network</option>
+                            <option value="airtel">Airtel Money Malawi</option>
+                            <option value="mpamba">TNM Mpamba Network</option>
+                            <option value="natbank">National Bank of Malawi</option>
+                        </select>
+                    </div>
+                    <div id="deposit-instructions" style="background:rgba(0,0,0,0.4); padding:15px; border-radius:8px; margin-bottom:15px; font-size:14px; border-left: 3px solid var(--gold); line-height:1.5;"></div>
+                    
+                    <div class="form-group">
+                        <label id="deposit-amt-label">Amount</label>
+                        <input type="number" id="deposit-amount" placeholder="Enter amount">
+                    </div>
+                    <div class="form-group">
+                        <label id="deposit-txid-label">Transaction Reference Sign / Payer Name</label>
+                        <input type="text" id="deposit-txid" placeholder="TXID Hash or Payer Name">
+                    </div>
+                    <div class="form-group">
+                        <label>Upload Payment Receipt Image</label>
+                        <input type="file" id="deposit-screenshot-file" accept="image/*" style="padding:8px;">
+                    </div>
+                    <button onclick="submitDepositSim()">Upload Verification Form</button>
+
+                    <h3 style="margin-top:35px;">Withdraw Funds</h3>
+                    <div class="form-group">
+                        <label>Payout Target Method</label>
+                        <select id="withdraw-method">
+                            <option value="usdt">USDT TRC-20 Address</option>
+                            <option value="airtel">Airtel Money Number</option>
+                            <option value="mpamba">TNM Mpamba Number</option>
+                            <option value="natbank">National Bank Account</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Amount to Withdraw (in MWK for Local Channels / USDT for Crypto)</label>
+                        <input type="number" id="withdraw-amount" placeholder="Amount">
+                    </div>
+                    <div class="form-group">
+                        <label>Target Destination Details (Address/Account/Phone)</label>
+                        <input type="text" id="withdraw-dest" placeholder="Enter payout credentials">
+                    </div>
+                    <button onclick="submitWithdrawalSim()" class="btn-secondary">Request Withdrawal Transfer</button>
+                </div>
+
+                <div id="tab-ctx-support" class="tab-content hidden">
+                    <h3>Technical Help Desk</h3>
+                    <div class="form-group">
+                        <label>Your Support Request Message</label>
+                        <textarea id="support-text-input" rows="4" placeholder="Describe your wallet issue or payout query..."></textarea>
+                    </div>
+                    <button onclick="submitSupportTicket()">Submit Support Ticket</button>
+                </div>
+
+                <div id="tab-ctx-admin" class="tab-content hidden">
+                    <h2>Administrative Control Master</h2>
+                    
+                    <div class="admin-sub-section" style="border-left: 4px solid var(--blue);">
+                        <h4 style="color:var(--blue); margin-top:0;">📂 Platform Data Core Management</h4>
+                        <p style="font-size:12px; color:var(--text-muted);">Backup, extract, or restore your entire system structure matrix (Users, Configs, Pending queues) instantly.</p>
+                        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+                            <button onclick="exportPlatformData()" style="background:var(--blue); color:white;">Download Data Backup (JSON)</button>
+                            <button onclick="document.getElementById('import-file-input').click()" class="btn-secondary">Import/Restore Data File</button>
+                        </div>
+                        <input type="file" id="import-file-input" accept=".json" onchange="importPlatformData(event)" style="display:none;">
+                    </div>
+
+                    <div class="admin-sub-section">
+                        <h4>⚙️ Rates & Processing Fees Setup</h4>
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:15px;">
+                            <div class="form-group">
+                                <label>Deposit Base Scale (MWK to 1 USDT)</label>
+                                <input type="number" id="cfg-rate-dep" value="4000">
+                            </div>
+                            <div class="form-group">
+                                <label>Withdrawal Base Scale (1 USDT to MWK)</label>
+                                <input type="number" id="cfg-rate-with" value="3600">
+                            </div>
+                            <div class="form-group">
+                                <label>Deposit Fee Charge Percentage (%)</label>
+                                <input type="number" id="cfg-fee-dep" value="10">
+                            </div>
+                            <div class="form-group">
+                                <label>Withdrawal Fee Charge Percentage (%)</label>
+                                <input type="number" id="cfg-fee-with" value="5">
+                            </div>
+                            <div class="form-group">
+                                <label>Winning Match Fee Percentage (%)</label>
+                                <input type="number" id="cfg-fee-win" value="15">
+                            </div>
+                        </div>
+                        
+                        <h4>🏦 Core Payout Destination Targets</h4>
+                        <div style="display:grid; grid-template-columns:1fr; gap:10px; margin-bottom:15px;">
+                            <div><label>USDT Destination Node Hash</label><input type="text" id="cfg-usdt" value="TH4yBmobVHivFkH9Pt3p2fiKAkUy5TyGL7"></div>
+                            <div><label>Airtel Money Core Number Line</label><input type="text" id="cfg-airtel" value="265991872354"></div>
+                            <div><label>TNM Mpamba Core Number Line</label><input type="text" id="cfg-mpamba" value="265887231673"></div>
+                            <div><label>National Bank of Malawi Account Details</label><input type="text" id="cfg-natbank" value="Account Number: 1010225449"></div>
+                            <div><label>Registered Account Holder Target Name</label><input type="text" id="cfg-name" value="Harrison Mweso"></div>
+                            <div><label>Global Live Announcement Notice Text</label><input type="text" id="cfg-announcement" value=""></div>
+                        </div>
+                        <button onclick="saveAdminSystemRules()">Update Configurations</button>
+                    </div>
+
+                    <div class="admin-sub-section">
+                        <h4>👥 User Matrix Profiles Manager</h4>
+                        <div id="admin-user-management-panel"></div>
+                    </div>
+
+                    <div class="admin-sub-section" style="border-left:4px solid var(--green);">
+                        <h4 style="color:var(--green);">📥 Incoming Deposit Requests Ledger</h4>
+                        <div id="admin-deposit-queue"></div>
+                    </div>
+
+                    <div class="admin-sub-section" style="border-left:4px solid var(--red);">
+                        <h4 style="color:var(--red);">📤 Outbound Payout Requests Ledger</h4>
+                        <div id="admin-withdrawal-queue"></div>
+                    </div>
+
+                    <div class="admin-sub-section">
+                        <h4>💬 Support Inbox Tickets</h4>
+                        <div id="admin-support-queue"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel" style="display:flex; flex-direction:column; justify-content:space-between; height: 380px;">
+                <div>
+                    <h3 style="margin-top:0;">Premium Chat Box</h3>
+                    <div id="premium-chat-gate" style="font-size:13px; color:var(--text-muted); text-align:center; padding-top:40px;">
+                        🔒 Communication stream requires active configuration ledger balance.
+                    </div>
+                    <div id="chat-stream-box" class="chat-box hidden"></div>
+                </div>
+                <div id="chat-input-row" class="hidden" style="display:flex; gap:5px;">
+                    <input type="text" id="chat-input-field" placeholder="Broadcast text entries...">
+                    <button onclick="sendChatMessageSim()" style="width:auto; padding:0 15px;">Send</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="screen-game" class="screen">
+        <div class="panel" id="game-layout">
+            <h3 id="game-match-headline" style="margin-top:0; color:var(--gold);">Live Match Canvas</h3>
+            
+            <div class="shot-clock-banner">
+                ⏱️ TIME REMAINING TO PLAY: <span id="shot-clock-val" style="color: var(--gold); font-size: 20px; margin-left: 5px;">20</span>s
+            </div>
+
+            <div id="survival-banner" style="background:#7f1d1d; color:white; padding:6px 12px; border-radius:4px; font-size:13px; margin-bottom:10px;" class="hidden">
+                ⚠️ SURVIVAL COUNTER ACTIVE: Lone King safe moves completed: <span id="survival-count-val">0</span>/12
+            </div>
+            <div id="board"></div>
+            <div style="width:100%; max-width:450px; margin-top:15px; display:grid; grid-template-columns: 1fr;">
+                <button id="end-multi-btn" class="btn-secondary hidden" onclick="finalizeMultiCaptureTurn()">Finish Jumping Sequence</button>
+                <div style="text-align: center; color: var(--text-muted); font-size: 12px; margin-top: 5px;">🔒 Match Locked: Disconnection or abandonment results in stake forfeit.</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- APP ARCHITECTURE LOGIC STATE DATABASES ---
+    let usersDatabase = JSON.parse(localStorage.getItem('ld_users_db')) || [
+        { email: 'harrisonmweso0@gmail.com', balance: 0.00, lockedBalance: 0.00, isAdmin: true, played: 0, wins: 0 },
+        { email: 'playerone@domain.com', balance: 0.00, lockedBalance: 0.00, isAdmin: false, played: 0, wins: 0 }
+    ];
+
+    let tournamentDatabase = JSON.parse(localStorage.getItem('ld_tournaments_db')) || [];
+
+    let currentUserEmail = localStorage.getItem('ld_current_user') || "";
+    let activeViewScreen = 'screen-auth';
+    let systemAnnouncement = localStorage.getItem('ld_announcement') || "🏆 Brazilian Rule Matrix fully active! Pawns and Flying Kings jump forward/backward continuously.";
+    
+    let systemRules = JSON.parse(localStorage.getItem('ld_sys_rules')) || {
+        usdt: 'TH4yBmobVHivFkH9Pt3p2fiKAkUy5TyGL7',
+        airtel: '265991872354',
+        mpamba: '265887231673',
+        natbank: 'Account Number: 1010225449',
+        name: 'Harrison Mweso',
+        rateDeposit: 4000,
+        rateWithdraw: 3600,
+        feeDeposit: 10,
+        feeWithdraw: 5,
+        feeWin: 15
+    };
+
+    let pendingDepositsList = JSON.parse(localStorage.getItem('ld_deposits')) || [];
+    let pendingWithdrawalsList = JSON.parse(localStorage.getItem('ld_withdrawals')) || [];
+    let supportTicketsQueue = JSON.parse(localStorage.getItem('ld_tickets')) || [];
+    let mockChatDatabase = [{ sender: 'System', text: 'Premium chat matrix loaded safely.' }];
+
+    // --- GAME CONTROL METRICS ---
+    let currentGameMode = 'ai'; 
+    let boardData = []; 
+    let activeSelection = null;
+    let activeTurnColor = 'red';
+    let activeWagerStaked = 0;
+    let opponentHandleStr = "";
+    
+    let isChainCaptureActive = false;
+    let chainPieceCoord = null; 
+
+    let survivalMoveCounter = 0;
+    let isSurvivalModeActive = false;
+
+    // --- TIMING SYSTEMS TRACKERS ---
+    let shotClockIntervalId = null;
+    let secondsRemainingLeft = 20;
+
+    window.addEventListener('DOMContentLoaded', () => {
+        updateDepositDetailsUI();
+        if (currentUserEmail) { restoreUserSessionOnLoad(); }
+    });
+
+    function saveStateToStorage() {
+        localStorage.setItem('ld_users_db', JSON.stringify(usersDatabase));
+        localStorage.setItem('ld_tournaments_db', JSON.stringify(tournamentDatabase));
+        localStorage.setItem('ld_sys_rules', JSON.stringify(systemRules));
+        localStorage.setItem('ld_deposits', JSON.stringify(pendingDepositsList));
+        localStorage.setItem('ld_withdrawals', JSON.stringify(pendingWithdrawalsList));
+        localStorage.setItem('ld_tickets', JSON.stringify(supportTicketsQueue));
+        localStorage.setItem('ld_announcement', systemAnnouncement);
+    }
+
+    function getProfileObject() {
+        return usersDatabase.find(u => u.email.toLowerCase() === currentUserEmail.toLowerCase());
+    }
+
+    function navigateToView(targetId) {
+        document.getElementById(activeViewScreen).classList.remove('active');
+        document.getElementById(targetId).classList.add('active');
+        activeViewScreen = targetId;
+        if(targetId === 'screen-auth') {
+            document.getElementById('main-header').classList.add('hidden');
+            document.getElementById('public-announcement-wrapper').classList.add('hidden');
+            clearShotClockTimer();
+        } else {
+            document.getElementById('main-header').classList.remove('hidden');
+            syncGlobalAnnouncementUI();
+        }
+    }
+
+    function switchTab(tabId) {
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(`tab-ctx-${tabId}`).classList.remove('hidden');
+        event.currentTarget.classList.add('active');
+        if (tabId === 'tournaments') { renderTournamentsUI(); }
+    }
+
+    function syncGlobalAnnouncementUI() {
+        const banner = document.getElementById('public-announcement-wrapper');
+        const textSpan = document.getElementById('public-announcement-text');
+        if(currentUserEmail && systemAnnouncement.trim().length > 0) {
+            textSpan.innerText = systemAnnouncement;
+            banner.classList.remove('hidden');
+        } else { banner.classList.add('hidden'); }
+    }
+
+    function restoreUserSessionOnLoad() {
+        let targetUser = getProfileObject();
+        if(!targetUser) { signOut(); return; }
+        if (targetUser.lockedBalance === undefined) targetUser.lockedBalance = 0.00;
+        document.getElementById('display-email').innerText = currentUserEmail;
+        setupAdminPanelsView(targetUser.isAdmin);
+        refreshUserBalanceSheetElements();
+        navigateToView('screen-dashboard');
+    }
+
+    function setupAdminPanelsView(isAdmin) {
+        if(isAdmin) {
+            document.getElementById('tab-admin').classList.remove('hidden');
+            document.getElementById('admin-badge').classList.remove('hidden');
+            document.getElementById('cfg-rate-dep').value = systemRules.rateDeposit || 4000;
+            document.getElementById('cfg-rate-with').value = systemRules.rateWithdraw || 3600;
+            document.getElementById('cfg-fee-dep').value = systemRules.feeDeposit || 10;
+            document.getElementById('cfg-fee-with').value = systemRules.feeWithdraw || 5;
+            document.getElementById('cfg-fee-win').value = systemRules.feeWin || 15;
+            document.getElementById('cfg-announcement').value = systemAnnouncement;
+            renderAdminUserListUI();
+            renderAdminQueueUI();
+            renderAdminWithdrawalsQueueUI();
+            renderAdminSupportTicketsUI();
+        } else {
+            document.getElementById('tab-admin').classList.add('hidden');
+            document.getElementById('admin-badge').classList.add('hidden');
+        }
+    }
+
+    function processAuth() {
+        const emailInput = document.getElementById('auth-email').value.trim();
+        if(!emailInput || document.getElementById('auth-password').value.length < 4) {
+            return alert("Please fulfill credentials inputs correctly.");
+        }
+        currentUserEmail = emailInput;
+        localStorage.setItem('ld_current_user', currentUserEmail);
+        let targetUser = getProfileObject();
+        if(!targetUser) {
+            targetUser = {
+                email: currentUserEmail,
+                balance: 0.00,
+                lockedBalance: 0.00,
+                isAdmin: currentUserEmail.toLowerCase() === "harrisonmweso0@gmail.com",
+                played: 0, wins: 0
+            };
+            usersDatabase.push(targetUser);
+        }
+        document.getElementById('display-email').innerText = currentUserEmail;
+        setupAdminPanelsView(targetUser.isAdmin);
+        saveStateToStorage();
+        refreshUserBalanceSheetElements();
+        navigateToView('screen-dashboard');
+    }
+
+    function signOut() {
+        currentUserEmail = "";
+        localStorage.removeItem('ld_current_user');
+        navigateToView('screen-auth');
+    }
+
+    function refreshUserBalanceSheetElements() {
+        const u = getProfileObject();
+        if(!u) return;
+        document.getElementById('balance-val').innerText = u.balance.toFixed(2);
+        document.getElementById('balance-locked-val').innerText = (u.lockedBalance || 0.00).toFixed(2);
+        
+        const isUnlocked = u.balance > 0 || u.isAdmin || u.lockedBalance > 0;
+        document.getElementById('premium-match-locked').className = isUnlocked ? 'hidden' : 'stat-box';
+        document.getElementById('premium-match-unlocked').className = isUnlocked ? '' : 'hidden';
+        document.getElementById('premium-chat-gate').className = isUnlocked ? 'hidden' : '';
+        document.getElementById('chat-stream-box').className = isUnlocked ? 'chat-box' : 'hidden';
+        document.getElementById('chat-input-row').className = isUnlocked ? '' : 'hidden';
+        if(isUnlocked) renderChatUI();
+    }
+
+    function updateDepositDetailsUI() {
+        const method = document.getElementById('deposit-method').value;
+        const panel = document.getElementById('deposit-instructions');
+        const amtLabel = document.getElementById('deposit-amt-label');
+        
+        if(method === 'usdt') {
+            panel.innerHTML = `<strong>USDT Node Node:</strong> Pay TRC-20 directly to:<br><code style='color:var(--gold);word-break:break-all;'>${systemRules.usdt}</code>`;
+            amtLabel.innerText = "Amount in USDT (Minimum: 1)";
+        } else {
+            panel.innerHTML = `<strong>Mobile / Bank Agent Gateway Details:</strong><br>Target Line/Channel: <code>${method === 'natbank' ? systemRules.natbank : (method === 'airtel' ? systemRules.airtel : systemRules.mpamba)}</code><br>Registered Payee Title: <strong>${systemRules.name}</strong><br><em>Current Conversion Factor: ${systemRules.rateDeposit} MWK = 1 USDT</em>`;
+            amtLabel.innerText = "Amount in Malawi Kwacha (MWK)";
+        }
+    }
+
+    function submitDepositSim() {
+        const method = document.getElementById('deposit-method').value;
+        const val = parseFloat(document.getElementById('deposit-amount').value);
+        const ref = document.getElementById('deposit-txid').value;
+        const fileInput = document.getElementById('deposit-screenshot-file');
+
+        if(!val || !ref) return alert("Fill all tracking parameters details.");
+
+        const transactionObj = {
+            id: Date.now(), email: currentUserEmail, method: method,
+            amount: val, txid: ref, proof: ''
+        };
+
+        if(fileInput.files && fileInput.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                transactionObj.proof = e.target.result; 
+                pendingDepositsList.push(transactionObj);
+                alert("Deposit submission sent to Admin review terminal.");
+                finalizeDepositSubmissionReset();
+            };
+            reader.readAsDataURL(fileInput.files[0]);
+        } else {
+            pendingDepositsList.push(transactionObj);
+            alert("Deposit registered into review ledger without receipt attachment.");
+            finalizeDepositSubmissionReset();
+        }
+    }
+
+    function finalizeDepositSubmissionReset() {
+        saveStateToStorage();
+        if(getProfileObject().isAdmin) renderAdminQueueUI();
+        document.getElementById('deposit-amount').value = '';
+        document.getElementById('deposit-txid').value = '';
+        document.getElementById('deposit-screenshot-file').value = '';
+    }
+
+    function submitWithdrawalSim() {
+        const u = getProfileObject();
+        const route = document.getElementById('withdraw-method').value;
+        const inputAmount = parseFloat(document.getElementById('withdraw-amount').value);
+        const address = document.getElementById('withdraw-dest').value;
+
+        if(!inputAmount || !address) return alert("Fulfill all verification fields entries.");
+        
+        let targetUsdtDebited = 0;
+        if(route === 'usdt') {
+            targetUsdtDebited = inputAmount;
+        } else {
+            targetUsdtDebited = inputAmount / parseFloat(systemRules.rateWithdraw);
+        }
+
+        if(u.balance < targetUsdtDebited) return alert("Inadequate credit tracking balance matrix available.");
+
+        pendingWithdrawalsList.push({
+            id: Date.now(),
+            email: currentUserEmail,
+            method: route,
+            requestedAmount: inputAmount,
+            usdtValueToDebit: targetUsdtDebited,
+            destination: address
+        });
+
+        alert(`Withdrawal request submitted successfully! Awaiting manual Admin confirmation review step.`);
+        saveStateToStorage();
+        if(u.isAdmin) renderAdminWithdrawalsQueueUI();
+    }
+
+    function submitSupportTicket() {
+        const msgField = document.getElementById('support-text-input');
+        if(!msgField.value.trim()) return alert("Message box cannot remain completely blank.");
+        supportTicketsQueue.push({ id: Date.now(), email: currentUserEmail, message: msgField.value.trim() });
+        saveStateToStorage();
+        alert("Help desk ticket relayed successfully.");
+        msgField.value = '';
+        if(getProfileObject().isAdmin) renderAdminSupportTicketsUI();
+    }
+
+    function saveAdminSystemRules() {
+        systemRules.rateDeposit = parseFloat(document.getElementById('cfg-rate-dep').value) || 4000;
+        systemRules.rateWithdraw = parseFloat(document.getElementById('cfg-rate-with').value) || 3600;
+        systemRules.feeDeposit = parseFloat(document.getElementById('cfg-fee-dep').value) || 0;
+        systemRules.feeWithdraw = parseFloat(document.getElementById('cfg-fee-with').value) || 0;
+        systemRules.feeWin = parseFloat(document.getElementById('cfg-fee-win').value) || 15;
+
+        systemRules.usdt = document.getElementById('cfg-usdt').value;
+        systemRules.airtel = document.getElementById('cfg-airtel').value;
+        systemRules.mpamba = document.getElementById('cfg-mpamba').value;
+        systemRules.natbank = document.getElementById('cfg-natbank').value;
+        systemRules.name = document.getElementById('cfg-name').value;
+        systemAnnouncement = document.getElementById('cfg-announcement').value;
+
+        saveStateToStorage();
+        alert("Global configuration rules and system multipliers stored.");
+        updateDepositDetailsUI();
+        syncGlobalAnnouncementUI();
+    }
+
+    function exportPlatformData() {
+        const payloadBackup = {
+            users: usersDatabase,
+            tournaments: tournamentDatabase,
+            rules: systemRules,
+            deposits: pendingDepositsList,
+            withdrawals: pendingWithdrawalsList,
+            tickets: supportTicketsQueue,
+            announcement: systemAnnouncement
+        };
+        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(payloadBackup, null, 2));
+        const downloadAnchor = document.createElement('a');
+        downloadAnchor.setAttribute("href", dataStr);
+        downloadAnchor.setAttribute("download", `LuxuryDraughts_FullSystemBackup_${Date.now()}.json`);
+        document.body.appendChild(downloadAnchor);
+        downloadAnchor.click();
+        downloadAnchor.remove();
+    }
+
+    function importPlatformData(event) {
+        const inputFiles = event.target.files;
+        if(!inputFiles || inputFiles.length === 0) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const parsed = JSON.parse(e.target.result);
+                if(parsed.users) usersDatabase = parsed.users;
+                if(parsed.tournaments) tournamentDatabase = parsed.tournaments;
+                if(parsed.rules) systemRules = parsed.rules;
+                if(parsed.deposits) pendingDepositsList = parsed.deposits;
+                if(parsed.withdrawals) pendingWithdrawalsList = parsed.withdrawals;
+                if(parsed.tickets) supportTicketsQueue = parsed.tickets;
+                if(parsed.announcement) systemAnnouncement = parsed.announcement;
+
+                saveStateToStorage();
+                alert("Platform structural database restored and synced completely.");
+                restoreUserSessionOnLoad();
+            } catch(err) {
+                alert("Error detected parsing data file file attributes structure.");
+            }
+        };
+        reader.readAsText(inputFiles[0]);
+    }
+
+    function renderAdminUserListUI() {
+        const box = document.getElementById('admin-user-management-panel');
+        if(!box) return; box.innerHTML = '';
+        usersDatabase.forEach(u => {
+            const row = document.createElement('div');
+            row.className = 'user-mgmt-row';
+            row.innerHTML = `
+                <div>
+                    <strong>User Identity:</strong> ${u.email} ${u.isAdmin?'<span style="color:var(--red)">[Admin]</span>':''}<br>
+                    <span>USDT Balance Track: <strong>${u.balance.toFixed(2)} USDT</strong> | Locked: <strong>${(u.lockedBalance||0).toFixed(2)} USDT</strong></span>
+                </div>
+                <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                    <button onclick="editUserDirectPrompt('${u.email}')" style="width:auto; padding:5px 10px; font-size:11px;">Edit Profile Matrix</button>
+                    <button onclick="toggleAdminPrivilegeStatus('${u.email}')" class="btn-secondary" style="width:auto; padding:5px 10px; font-size:11px; margin:0;">Toggle Rule Role</button>
+                </div>
+            `;
+            box.appendChild(row);
+        });
+    }
+
+    function editUserDirectPrompt(email) {
+        const target = usersDatabase.find(u => u.email.toLowerCase() === email.toLowerCase());
+        if(!target) return;
+        const targetNewBalStr = prompt(`[Profile Customization Core] Modify absolute USDT balance parameter value for ${target.email}:`, target.balance);
+        if(targetNewBalStr !== null) {
+            const parsedValue = parseFloat(targetNewBalStr);
+            if(!isNaN(parsedValue)) {
+                target.balance = parsedValue;
+                saveStateToStorage();
+                alert("User ledger modified successfully.");
+                refreshUserBalanceSheetElements();
+                renderAdminUserListUI();
+            }
+        }
+    }
+
+    function toggleAdminPrivilegeStatus(email) {
+        if(email.toLowerCase() === "harrisonmweso0@gmail.com") return alert("Primary supervisor configuration root node cannot be altered.");
+        const userObj = usersDatabase.find(u => u.email.toLowerCase() === email.toLowerCase());
+        if(userObj) {
+            userObj.isAdmin = !userObj.isAdmin;
+            saveStateToStorage();
+            alert("Administrative context role toggled.");
+            renderAdminUserListUI();
+            if(currentUserEmail.toLowerCase() === userObj.email.toLowerCase()) restoreUserSessionOnLoad();
+        }
+    }
+
+    function renderAdminQueueUI() {
+        const box = document.getElementById('admin-deposit-queue');
+        if(!box) return; box.innerHTML = '';
+        if(pendingDepositsList.length === 0) { box.innerText = "No incoming deposit requests open."; return; }
+        
+        pendingDepositsList.forEach(item => {
+            const block = document.createElement('div');
+            block.style = "background:var(--surface-card); padding:12px; margin-bottom:10px; border-radius:6px; font-size:13px; border-left:3px solid var(--green);";
+            
+            let rawAmt = item.amount;
+            let isMwk = item.method !== 'usdt';
+            let initialUsdtValue = isMwk ? (rawAmt / parseFloat(systemRules.rateDeposit)) : rawAmt;
+            let finalCreditedNetUsdt = initialUsdtValue * (1 - (parseFloat(systemRules.feeDeposit) / 100));
+
+            let imgHtml = item.proof ? `<br><img src="${item.proof}" class="proof-preview" onclick="window.open(this.src)">` : '';
+
+            block.innerHTML = `
+                <strong>Sender User:</strong> ${item.email}<br>
+                <strong>Channel:</strong> ${item.method.toUpperCase()} | <strong>Declared Sum:</strong> ${rawAmt} ${isMwk?'MWK':'USDT'}<br>
+                <strong>Conversion Valuation Mapping Yields:</strong> <span style='color:var(--green); font-weight:bold;'>+${finalCreditedNetUsdt.toFixed(2)} USDT</span> (Fee Multiplier Applied)<br>
+                <strong>Reference String:</strong> ${item.txid} ${imgHtml}
+                <div style="margin-top:10px; display:flex; gap:5px;">
+                    <button onclick="approveDepositItem(${item.id})">Approve Credit</button>
+                    <button onclick="denyDepositItem(${item.id})" class="btn-danger" style="margin:0;">Purge Reject</button>
+                </div>
+            `;
+            box.appendChild(block);
+        });
+    }
+
+    function approveDepositItem(id) {
+        const matchIdx = pendingDepositsList.findIndex(d => d.id === id);
+        if(matchIdx === -1) return;
+        const item = pendingDepositsList[matchIdx];
+        
+        let initialUsdtValue = item.method !== 'usdt' ? (item.amount / parseFloat(systemRules.rateDeposit)) : item.amount;
+        let finalCreditedNetUsdt = initialUsdtValue * (1 - (parseFloat(systemRules.feeDeposit) / 100));
+
+        let client = usersDatabase.find(u => u.email.toLowerCase() === item.email.toLowerCase());
+        if(client) {
+            client.balance += finalCreditedNetUsdt;
+            alert(`Approved! Credited ${finalCreditedNetUsdt.toFixed(2)} USDT to ${item.email}`);
+        }
+        pendingDepositsList.splice(matchIdx, 1);
+        saveStateToStorage();
+        refreshUserBalanceSheetElements();
+        renderAdminQueueUI();
+        renderAdminUserListUI();
+    }
+
+    function denyDepositItem(id) {
+        pendingDepositsList = pendingDepositsList.filter(d => d.id !== id);
+        saveStateToStorage();
+        alert("Deposit request trace removed.");
+        renderAdminQueueUI();
+    }
+
+    function renderAdminWithdrawalsQueueUI() {
+        const box = document.getElementById('admin-withdrawal-queue');
+        if(!box) return; box.innerHTML = '';
+        if(pendingWithdrawalsList.length === 0) { box.innerText = "No pending withdrawal payouts requests open."; return; }
+
+        pendingWithdrawalsList.forEach(w => {
+            const div = document.createElement('div');
+            div.style = "background:var(--surface-card); padding:12px; margin-bottom:10px; border-radius:6px; font-size:13px; border-left:3px solid var(--red);";
+            
+            let netPayoutAfterSystemTax = w.requestedAmount * (1 - (parseFloat(systemRules.feeWithdraw) / 100));
+            let unitStr = w.method === 'usdt' ? 'USDT' : 'MWK';
+
+            div.innerHTML = `
+                <strong>Requesting Profile:</strong> ${w.email}<br>
+                <strong>Payout Target Route:</strong> ${w.method.toUpperCase()}<br>
+                <strong>Requested Gross Sum:</strong> ${w.requestedAmount} ${unitStr}<br>
+                <strong>Net Dispatched Payout (Fee Applied):</strong> <span style='color:var(--gold);'>${netPayoutAfterSystemTax.toFixed(2)} ${unitStr}</span><br>
+                <strong>Absolute USDT Ledger Balance Cost to Debit:</strong> ${w.usdtValueToDebit.toFixed(2)} USDT<br>
+                <strong>Destination Verification Handle:</strong> <code>${w.destination}</code>
+                <div style="margin-top:10px; display:flex; gap:5px;">
+                    <button onclick="approveWithdrawalItem(${w.id})" style="background:var(--green); color:black;">Confirm Dispatched Release</button>
+                    <button onclick="denyWithdrawalItem(${w.id})" class="btn-danger" style="margin:0;">Reject & Reverse Hold</button>
+                </div>
+            `;
+            box.appendChild(div);
+        });
+    }
+
+    function approveWithdrawalItem(id) {
+        const idx = pendingWithdrawalsList.findIndex(w => w.id === id);
+        if(idx === -1) return;
+        const txObj = pendingWithdrawalsList[idx];
+
+        let targetUser = usersDatabase.find(u => u.email.toLowerCase() === txObj.email.toLowerCase());
+        if(targetUser) {
+            if(targetUser.balance < txObj.usdtValueToDebit) {
+                alert("Error: User balance fell below requested cost parameters since filing submission.");
+            } else {
+                targetUser.balance -= txObj.usdtValueToDebit;
+                alert(`Payout confirmed! Deducted ${txObj.usdtValueToDebit.toFixed(2)} USDT from user ledger balance successfully.`);
+            }
+        }
+        pendingWithdrawalsList.splice(idx, 1);
+        saveStateToStorage();
+        refreshUserBalanceSheetElements();
+        renderAdminWithdrawalsQueueUI();
+        renderAdminUserListUI();
+    }
+
+    function denyWithdrawalItem(id) {
+        pendingWithdrawalsList = pendingWithdrawalsList.filter(w => w.id !== id);
+        saveStateToStorage();
+        alert("Withdrawal execution canceled. Escrow context released back to base metrics loop.");
+        renderAdminWithdrawalsQueueUI();
+    }
+
+    function renderAdminSupportTicketsUI() {
+        const box = document.getElementById('admin-support-queue');
+        if(!box) return; box.innerHTML = '';
+        if(supportTicketsQueue.length === 0) { box.innerText = "No unread support communications tickets."; return; }
+        supportTicketsQueue.forEach(t => {
+            const d = document.createElement('div');
+            d.style = "background:var(--surface-card); padding:12px; margin-bottom:10px; border-radius:6px; font-size:13px; border-left:3px solid var(--blue);";
+            d.innerHTML = `<strong>Sender:</strong> ${t.email}<br><strong>Message:</strong> "${t.message}"<br>
+            <button onclick="closeTicket(${t.id})" style="margin-top:8px; padding:4px 10px; font-size:11px; width:auto;">Resolve Close</button>`;
+            box.appendChild(d);
+        });
+    }
+
+    function closeTicket(id) {
+        supportTicketsQueue = supportTicketsQueue.filter(t => t.id !== id);
+        saveStateToStorage(); alert("Ticket archived."); renderAdminSupportTicketsUI();
+    }
+
+    function renderChatUI() {
+        const sb = document.getElementById('chat-stream-box'); sb.innerHTML = '';
+        mockChatDatabase.forEach(m => {
+            const d = document.createElement('div'); d.className = 'chat-msg';
+            d.innerHTML = `<span class="author">${m.sender}:</span> ${m.text}`; sb.appendChild(d);
+        });
+        sb.scrollTop = sb.scrollHeight;
+    }
+
+    function sendChatMessageSim() {
+        const f = document.getElementById('chat-input-field'); if(!f.value.trim()) return;
+        mockChatDatabase.push({ sender: currentUserEmail.split('@')[0], text: f.value.trim() });
+        f.value = ''; renderChatUI();
+    }
+
+    // =========================================================================
+    // --- CHAMPIONSHIP TOURNAMENT SYSTEM PROTOCOLS ---
+    // =========================================================================
+    function toggleTournamentCreationForm() {
+        document.getElementById('tournament-creation-block').classList.toggle('hidden');
+    }
+
+    function executeHostCreateTournament() {
+        const host = getProfileObject();
+        const title = document.getElementById('tourney-title').value.trim();
+        const totalPrize = parseFloat(document.getElementById('tourney-prize-pool').value);
+        
+        const pct1 = parseFloat(document.getElementById('tourney-p1').value) || 0;
+        const pct2 = parseFloat(document.getElementById('tourney-p2').value) || 0;
+        const pct3 = parseFloat(document.getElementById('tourney-p3').value) || 0;
+
+        if (!title || isNaN(totalPrize) || totalPrize <= 0) {
+            return alert("Please map structural configuration inputs correctly.");
+        }
+        if ((pct1 + pct2 + pct3) !== 100) {
+            return alert(`Invalid Payout Matrix Breakdown! Total tiers must equal exactly 100%. (Current: ${pct1 + pct2 + pct3}%)`);
+        }
+        if (host.balance < totalPrize) {
+            return alert(`Inadequate liquidity tracking! Your available balance is ${host.balance.toFixed(2)} USDT.`);
+        }
+
+        host.balance -= totalPrize;
+        host.lockedBalance = (host.lockedBalance || 0) + totalPrize;
+
+        tournamentDatabase.push({
+            id: Date.now(), organizer: host.email, title: title, prizePool: totalPrize, status: 'Active', tiers: { p1: pct1, p2: pct2, p3: pct3 }
+        });
+
+        saveStateToStorage();
+        refreshUserBalanceSheetElements();
+        renderTournamentsUI();
+        toggleTournamentCreationForm();
+        alert(`🏆 Tournament deployed successfully! ${totalPrize.toFixed(2)} USDT is now locked in escrow until conclusion.`);
+    }
+
+    function renderTournamentsUI() {
+        const root = document.getElementById('tournaments-list-root');
+        if (!root) return; root.innerHTML = '';
+
+        if (tournamentDatabase.length === 0) {
+            root.innerHTML = `<div class='stat-box'>No championship tournaments currently online.</div>`;
+            return;
+        }
+
+        tournamentDatabase.forEach(t => {
+            const card = document.createElement('div');
+            card.className = 'tournament-card';
+            const isOwner = t.organizer.toLowerCase() === currentUserEmail.toLowerCase();
+            let actionControlsHtml = '';
+
+            if (isOwner && t.status !== 'Completed') {
+                actionControlsHtml = `
+                    <div style="margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap;">
+                        ${t.status === 'Active' ? 
+                            `<button onclick="setTournamentState(${t.id}, 'Paused')" class="btn-secondary" style="width:auto; padding:5px 12px; font-size:12px;">Pause Tournament</button>` : 
+                            `<button onclick="setTournamentState(${t.id}, 'Active')" class="btn-success" style="width:auto; padding:5px 12px; font-size:12px;">Resume Matrix</button>`
+                        }
+                        <button onclick="finalizeTournamentPayoutPrompt(${t.id})" class="btn-purple" style="width:auto; padding:5px 12px; font-size:12px; margin:0;">Finalize & Payout</button>
+                    </div>
+                `;
+            }
+
+            card.innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <strong style="font-size:16px; color:var(--gold);">${t.title}</strong>
+                    <span style="padding:3px 8px; border-radius:4px; font-size:11px; font-weight:bold; background:${t.status==='Active'?'var(--green)':t.status==='Paused'?'var(--gold)':'#3a3a4f'}; color:#000;">
+                        ${t.status.toUpperCase()}
+                    </span>
+                </div>
+                <p style="font-size:13px; margin: 8px 0; color:var(--text-muted);">Organizer: <strong>${t.organizer}</strong><br>Locked Prize Guarantee: <strong>${t.prizePool.toFixed(2)} USDT</strong></p>
+                <div style="background:rgba(0,0,0,0.2); padding:8px; border-radius:4px; font-size:12px;">
+                    👑 <strong>Prize Allocation Matrix:</strong> 1st: ${t.tiers.p1}% | 2nd: ${t.tiers.p2}% | 3rd: ${t.tiers.p3}%
+                </div>
+                ${actionControlsHtml}
+            `;
+            root.appendChild(card);
+        });
+    }
+
+    function setTournamentState(id, newState) {
+        const tourney = tournamentDatabase.find(t => t.id === id);
+        if (tourney) {
+            tourney.status = newState; saveStateToStorage(); renderTournamentsUI();
+        }
+    }
+
+    function finalizeTournamentPayoutPrompt(id) {
+        const t = tournamentDatabase.find(x => x.id === id);
+        if (!t) return;
+
+        const w1 = prompt("Enter 1st Place Winner Email handle:");
+        const w2 = prompt("Enter 2nd Place Winner Email handle:");
+        const w3 = prompt("Enter 3rd Place Winner Email handle:");
+
+        if (!w1 || !w2 || !w3) return alert("Payout routine cancelled.");
+
+        let p1Obj = usersDatabase.find(u => u.email.toLowerCase() === w1.toLowerCase().trim());
+        let p2Obj = usersDatabase.find(u => u.email.toLowerCase() === w2.toLowerCase().trim());
+        let p3Obj = usersDatabase.find(u => u.email.toLowerCase() === w3.toLowerCase().trim());
+
+        if (!p1Obj || !p2Obj || !p3Obj) return alert("Profiles unregistered.");
+
+        const host = usersDatabase.find(u => u.email.toLowerCase() === t.organizer.toLowerCase());
+        
+        host.lockedBalance -= t.prizePool;
+        p1Obj.balance += (t.prizePool * t.tiers.p1) / 100;
+        p2Obj.balance += (t.prizePool * t.tiers.p2) / 100;
+        p3Obj.balance += (t.prizePool * t.tiers.p3) / 100;
+        t.status = 'Completed';
+        
+        saveStateToStorage(); refreshUserBalanceSheetElements(); renderTournamentsUI(); renderAdminUserListUI();
+        alert(`🏆 Automated Distribution Concluded!`);
+    }
+
+    // =========================================================================
+    // --- SHOT CLOCK TIMING CONTROLLERS ---
+    // =========================================================================
+    function startShotClockTimer() {
+        clearShotClockTimer();
+        secondsRemainingLeft = 20;
+        document.getElementById('shot-clock-val').innerText = secondsRemainingLeft;
+
+        shotClockIntervalId = setInterval(() => {
+            secondsRemainingLeft--;
+            document.getElementById('shot-clock-val').innerText = secondsRemainingLeft;
+            if (secondsRemainingLeft <= 0) {
+                clearShotClockTimer();
+                handleTimeoutForfeiture();
+            }
+        }, 1000);
+    }
+
+    function clearShotClockTimer() {
+        if (shotClockIntervalId) { clearInterval(shotClockIntervalId); shotClockIntervalId = null; }
+    }
+
+    function handleTimeoutForfeiture() {
+        alert(`🚨 SHOT CLOCK VIOLATION! Color ${activeTurnColor.toUpperCase()} exceeded the 20-second thinking limit.`);
+        executeWinResolution((activeTurnColor === 'red') ? 'black' : 'red');
+    }
+
+    // =========================================================================
+    // --- LIVE GAME BOARD ENGINE MODULE: BRAZILIAN MECHANICS PROTOCOLS ---
+    // =========================================================================
+    function launchGame(mode) {
+        currentGameMode = mode; activeWagerStaked = 0; isChainCaptureActive = false; chainPieceCoord = null; isSurvivalModeActive = false; survivalMoveCounter = 0;
+
+        if(mode === 'pvp') {
+            const u = getProfileObject();
+            const opponent = document.getElementById('wager-opponent').value.trim();
+            const stake = parseFloat(document.getElementById('wager-amount').value);
+            if(!opponent || !stake || stake <= 0) return alert("Fulfill matchmaking metrics params correctly.");
+            if(u.balance < stake) return alert("Stake parameters exceed available credit balance weight matrix.");
+            
+            activeWagerStaked = stake; opponentHandleStr = opponent; u.balance -= activeWagerStaked;
+            saveStateToStorage(); refreshUserBalanceSheetElements(); renderAdminUserListUI();
+        }
+
+        document.getElementById('end-multi-btn').classList.add('hidden');
+        document.getElementById('survival-banner').classList.add('hidden');
+        navigateToView('screen-game');
+        resetAndBuildBrazilianMatrixGrid();
+    }
+
+    function resetAndBuildBrazilianMatrixGrid() {
+        boardData = Array(8).fill(null).map(() => Array(8).fill(null));
+        for(let r=0; r<8; r++) {
+            for(let c=0; c<8; c++) {
+                if((r + c) % 2 === 1) {
+                    if(r < 3) boardData[r][c] = { color: 'black', isKing: false };
+                    else if(r > 4) boardData[r][c] = { color: 'red', isKing: false };
+                }
+            }
+        }
+        activeTurnColor = 'red'; activeSelection = null;
+        document.getElementById('game-match-headline').innerText = `Active Player Turn: RED`;
+        renderGraphicalGridCanvas();
+        startShotClockTimer();
+    }
+
+    function renderGraphicalGridCanvas() {
+        const board = document.getElementById('board'); board.innerHTML = '';
+        for (let r = 0; r < 8; r++) {
+            for (let c = 0; c < 8; c++) {
+                const square = document.createElement('div');
+                square.className = `cell ${(r + c) % 2 === 0 ? 'light-tile' : 'dark-tile'}`;
+                
+                const dataNode = boardData[r][c];
+                if(dataNode) {
+                    const piece = document.createElement('div');
+                    piece.className = `piece ${dataNode.color === 'red' ? 'p-red' : 'p-black'} ${dataNode.isKing ? 'king' : ''}`;
+                    if(activeSelection && activeSelection.row === r && activeSelection.col === c) piece.classList.add('selected');
+
+                    piece.onclick = (e) => {
+                        e.stopPropagation();
+                        if(isChainCaptureActive && (chainPieceCoord.row !== r || chainPieceCoord.col !== c)) return;
+                        if (currentGameMode === 'ai' && dataNode.color === 'black') return; 
+                        if (dataNode.color === activeTurnColor) {
+                            activeSelection = { row: r, col: c };
+                            renderGraphicalGridCanvas();
+                        }
+                    };
+                    square.appendChild(piece);
+                }
+                square.onclick = () => processTargetCellClickEvent(r, c);
+                board.appendChild(square);
+            }
+        }
+    }
+
+    function processTargetCellClickEvent(r, c) {
+        if(!activeSelection) return;
+        if((r + c) % 2 === 0 || boardData[r][c] !== null) return;
+
+        const sRow = activeSelection.row;
+        const sCol = activeSelection.col;
+        const pieceActor = boardData[sRow][sCol];
+
+        const rowDelta = r - sRow;
+        const colDelta = c - sCol;
+        const rowSign = rowDelta > 0 ? 1 : -1;
+        const colSign = colDelta > 0 ? 1 : -1;
+
+        // --- PAWN MOVEMENT RULES ---
+        if(!pieceActor.isKing) {
+            // Standard step forward (Only when capturing stream is not actively locked)
+            if(Math.abs(rowDelta) === 1 && Math.abs(colDelta) === 1 && !isChainCaptureActive) {
+                if(activeTurnColor === 'red' && rowDelta !== -1) return; 
+                if(activeTurnColor === 'black' && rowDelta !== 1) return;
+                
+                boardData[r][c] = pieceActor; boardData[sRow][sCol] = null;
+                if((activeTurnColor === 'red' && r === 0) || (activeTurnColor === 'black' && r === 7)) {
+                    boardData[r][c].isKing = true;
+                }
+                finalizeTurnSwitchSequence();
+            }
+            // Multi-directional Pawn Capturing (Allows both forward and backward eating)
+            else if(Math.abs(rowDelta) === 2 && Math.abs(colDelta) === 2) {
+                const midR = sRow + rowSign;
+                const midC = sCol + colSign;
+                const enemyNode = boardData[midR][midC];
+
+                if(enemyNode && enemyNode.color !== activeTurnColor) {
+                    boardData[r][c] = pieceActor; boardData[sRow][sCol] = null; boardData[midR][midC] = null; 
+                    evaluateContinuousJumpOpportunities(r, c);
+                }
+            }
+        } 
+        // --- FLYING KING MOVEMENT RULES ---
+        else {
+            if(Math.abs(rowDelta) === Math.abs(colDelta)) {
+                let currentScanRow = sRow + rowSign;
+                let currentScanCol = sCol + colSign;
+                let enemyTargetPiecesEncountered = [];
+                let isBlockedPath = false;
+
+                while(currentScanRow !== r && currentScanCol !== c) {
+                    let pathNode = boardData[currentScanRow][currentScanCol];
+                    if(pathNode) {
+                        if(pathNode.color === activeTurnColor) { isBlockedPath = true; break; }
+                        else { enemyTargetPiecesEncountered.push({ r: currentScanRow, c: currentScanCol }); }
+                    }
+                    currentScanRow += rowSign; currentScanCol += colSign;
+                }
+
+                if(isBlockedPath) return;
+
+                if(enemyTargetPiecesEncountered.length === 0 && !isChainCaptureActive) {
+                    boardData[r][c] = pieceActor; boardData[sRow][sCol] = null;
+                    finalizeTurnSwitchSequence();
+                } 
+                else if(enemyTargetPiecesEncountered.length === 1) {
+                    const victim = enemyTargetPiecesEncountered[0];
+                    boardData[r][c] = pieceActor; boardData[sRow][sCol] = null; boardData[victim.r][victim.c] = null; 
+                    evaluateContinuousJumpOpportunities(r, c);
+                }
+            }
+        }
+    }
+
+    function evaluateContinuousJumpOpportunities(r, c) {
+        const actor = boardData[r][c];
+        let hasFurtherJumpsAvailable = false;
+        const diagonalVectors = [[1,1], [1,-1], [-1,1], [-1,-1]];
+
+        // Brazilian Pawns can capture backwards instantly if space is available
+        if(!actor.isKing) {
+            for(let v of diagonalVectors) {
+                let enemyR = r + v[0]; let enemyC = c + v[1];
+                let landR = r + (v[0]*2); let landC = c + (v[1]*2);
+
+                if(landR >=0 && landR < 8 && landC >=0 && landC < 8) {
+                    let enemyNode = boardData[enemyR][enemyC];
+                    let landNode = boardData[landR][landC];
+                    if(enemyNode && enemyNode.color !== activeTurnColor && landNode === null) {
+                        hasFurtherJumpsAvailable = true; break;
+                    }
+                }
+            }
+        } else {
+            for(let v of diagonalVectors) {
+                let scanR = r + v[0]; let scanC = c + v[1];
+                let enemiesInLine = [];
+                
+                while(scanR >= 0 && scanR < 8 && scanC >= 0 && scanC < 8) {
+                    let targetNode = boardData[scanR][scanC];
+                    if(targetNode) {
+                        if(targetNode.color === activeTurnColor) { break; }
+                        else { enemiesInLine.push({ r: scanR, c: scanC }); }
+                    } else {
+                        if(enemiesInLine.length === 1) { hasFurtherJumpsAvailable = true; break; }
+                        if(enemiesInLine.length > 1) { break; }
+                    }
+                    scanR += v[0]; scanC += v[1];
+                }
+                if(hasFurtherJumpsAvailable) break;
+            }
+        }
+
+        if(hasFurtherJumpsAvailable) {
+            isChainCaptureActive = true;
+            chainPieceCoord = { row: r, col: c }; activeSelection = { row: r, col: c };
+            document.getElementById('end-multi-btn').classList.remove('hidden');
+            renderGraphicalGridCanvas();
+        } else {
+            // Turn transformation to King only applies upon completing the full multi-jump sequence
+            if(!actor.isKing && ((activeTurnColor === 'red' && r === 0) || (activeTurnColor === 'black' && r === 7))) {
+                boardData[r][c].isKing = true;
+            }
+            finalizeMultiCaptureTurn();
+        }
+    }
+
+    function finalizeMultiCaptureTurn() {
+        isChainCaptureActive = false; chainPieceCoord = null;
+        document.getElementById('end-multi-btn').classList.add('hidden');
+        executeTurnRotationProtocol();
+    }
+
+    function countAvailableMovesForColor(color) {
+        let totalMoves = 0; const vectors = [[1,1], [1,-1], [-1,1], [-1,-1]];
+
+        for (let r = 0; r < 8; r++) {
+            for (let c = 0; c < 8; c++) {
+                let n = boardData[r][c];
+                if (n && n.color === color) {
+                    if (!n.isKing) {
+                        let forwardRows = (color === 'red') ? [r - 1] : [r + 1];
+                        for (let fR of forwardRows) {
+                            for (let fC of [c - 1, c + 1]) {
+                                if (fR >= 0 && fR < 8 && fC >= 0 && fC < 8 && boardData[fR][fC] === null) totalMoves++;
+                            }
+                        }
+                        // Check captures both forward and backward
+                        for (let v of vectors) {
+                            let midR = r + v[0], midC = c + v[1];
+                            let landR = r + (v[0]*2), landC = c + (v[1]*2);
+                            if (landR >= 0 && landR < 8 && landC >= 0 && landC < 8) {
+                                if (boardData[midR][midC] && boardData[midR][midC].color !== color && boardData[landR][landC] === null) totalMoves++;
+                            }
+                        }
+                    } else {
+                        for (let v of vectors) {
+                            let scanR = r + v[0], scanC = c + v[1];
+                            while (scanR >= 0 && scanR < 8 && scanC >= 0 && scanC < 8) {
+                                if (boardData[scanR][scanC] === null) { totalMoves++; } 
+                                else {
+                                    if (boardData[scanR][scanC].color !== color) {
+                                        let landR = scanR + v[0], landC = scanC + v[1];
+                                        if (landR >= 0 && landR < 8 && landC >= 0 && landC < 8 && boardData[landR][landC] === null) totalMoves++;
+                                    }
+                                    break; 
+                                }
+                                scanR += v[0]; scanC += v[1];
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return totalMoves;
+    }
+
+    function checkWinConditions() {
+        let redCount = 0, blackCount = 0;
+        for (let r = 0; r < 8; r++) {
+            for (let c = 0; c < 8; c++) {
+                if (boardData[r][c]?.color === 'red') redCount++;
+                if (boardData[r][c]?.color === 'black') blackCount++;
+            }
+        }
+
+        if (blackCount === 0 || countAvailableMovesForColor('black') === 0) { executeWinResolution('red'); return true; }
+        if (redCount === 0 || countAvailableMovesForColor('red') === 0) { executeWinResolution('black'); return true; }
+        return false;
+    }
+
+    function executeWinResolution(winnerColor) {
+        clearShotClockTimer(); alert(`🎉 MATCH FINALIZED! Winner: ${winnerColor.toUpperCase()}`);
+        let localProfile = getProfileObject();
+        if (localProfile) {
+            localProfile.played = (localProfile.played || 0) + 1;
+            if (winnerColor === 'red') localProfile.wins = (localProfile.wins || 0) + 1;
+        }
+
+        if (currentGameMode === 'pvp' && activeWagerStaked > 0) {
+            if (winnerColor === 'red') {
+                let pool = activeWagerStaked * 2; let tax = parseFloat(systemRules.feeWin) || 15;
+                let netPayout = pool * (1 - (tax / 100));
+                if (localProfile) localProfile.balance += netPayout;
+            }
+            activeWagerStaked = 0;
+        }
+
+        saveStateToStorage(); navigateToView('screen-dashboard'); refreshUserBalanceSheetElements(); renderAdminUserListUI();
+    }
+
+    function executeTurnRotationProtocol() {
+        if (checkWinConditions()) return;
+        activeTurnColor = (activeTurnColor === 'red') ? 'black' : 'red';
+        document.getElementById('game-match-headline').innerText = `Active Player Turn: ${activeTurnColor.toUpperCase()}`;
+        activeSelection = null;
+        
+        evaluateBrazilianSurvivalRuleTrackers(); renderGraphicalGridCanvas(); startShotClockTimer();
+
+        if(currentGameMode === 'ai' && activeTurnColor === 'black') {
+            setTimeout(processBrazilianAiTurnLogic, 600);
+        }
+    }
+
+    function finalizeTurnSwitchSequence() { executeTurnRotationProtocol(); }
+
+    function evaluateBrazilianSurvivalRuleTrackers() {
+        let redPieces = { total: 0, kings: 0 }, blackPieces = { total: 0, kings: 0 };
+        for(let r=0; r<8; r++) {
+            for(let c=0; c<8; c++) {
+                let n = boardData[r][c];
+                if(n) {
+                    if(n.color === 'red') { redPieces.total++; if(n.isKing) redPieces.kings++; }
+                    else { blackPieces.total++; if(n.isKing) blackPieces.kings++; }
+                }
+            }
+        }
+
+        const redSurviving = (redPieces.total === 1 && redPieces.kings === 1) && (blackPieces.total === 3 && blackPieces.kings >= 1);
+        const blackSurviving = (blackPieces.total === 1 && blackPieces.kings === 1) && (redPieces.total === 3 && redPieces.kings >= 1);
+
+        if(redSurviving || blackSurviving) {
+            if(!isSurvivalModeActive) { isSurvivalModeActive = true; survivalMoveCounter = 0; } 
+            else { survivalMoveCounter++; }
+            
+            document.getElementById('survival-banner').classList.remove('hidden');
+            document.getElementById('survival-count-val').innerText = survivalMoveCounter;
+
+            if(survivalMoveCounter >= 12) {
+                alert("🎮 MATCH DRAW ENCOUNTERED! Lone King safely survived 12 turns.");
+                triggerDrawFinancialRollback();
+            }
+        } else {
+            isSurvivalModeActive = false; document.getElementById('survival-banner').classList.add('hidden');
+        }
+    }
+
+    function triggerDrawFinancialRollback() {
+        clearShotClockTimer(); let u = getProfileObject(); if(u) u.played = (u.played || 0) + 1;
+        if(currentGameMode === 'pvp' && activeWagerStaked > 0) {
+            if(u) u.balance += activeWagerStaked;
+            activeWagerStaked = 0;
+        }
+        saveStateToStorage(); navigateToView('screen-dashboard'); refreshUserBalanceSheetElements(); renderAdminUserListUI();
+    }
+
+    function processBrazilianAiTurnLogic() {
+        let legalJumps = []; let legalMoves = [];
+        const vectors = [[1,1], [1,-1], [-1,1], [-1,-1]];
+
+        for(let r=0; r<8; r++) {
+            for(let c=0; c<8; c++) {
+                let n = boardData[r][c];
+                if(n && n.color === 'black') {
+                    // AI Pawn jumps can scan all directions (Forward + Backward)
+                    for(let v of vectors) {
+                        let enemyR = r + v[0], enemyC = c + v[1];
+                        let landR = r + (v[0]*2), landC = c + (v[1]*2);
+                        if(landR>=0 && landR<8 && landC>=0 && landC<8) {
+                            if(boardData[enemyR][enemyC] && boardData[enemyR][enemyC].color === 'red' && boardData[landR][landC] === null) {
+                                legalJumps.push({ sR: r, sC: c, dR: landR, dC: landC, vR: enemyR, vC: enemyC });
+                            }
+                        }
+                    }
+                    if(!n.isKing) {
+                        let stepVectors = [[1,1], [1,-1]]; // AI Pawn moving steps remain strictly forward
+                        for(let v of stepVectors) {
+                            let tR = r + v[0], tC = c + v[1];
+                            if(tR>=0 && tR<8 && tC>=0 && tC<8 && boardData[tR][tC] === null) {
+                                legalMoves.push({ sR: r, sC: c, dR: tR, dC: tC });
+                            }
+                        }
+                    } else {
+                        for(let v of vectors) {
+                            let sR = r + v[0], sC = c + v[1]; let enemies = [];
+                            while(sR>=0 && sR<8 && sC>=0 && sC<8) {
+                                let pathNode = boardData[sR][sC];
+                                if(pathNode) {
+                                    if(pathNode.color === 'black') break;
+                                    else enemies.push({ r: sR, c: sC });
+                                } else {
+                                    if(enemies.length === 1) legalJumps.push({ sR: r, sC: c, dR: sR, dC: sC, vR: enemies[0].r, vC: enemies[0].c });
+                                    if(enemies.length === 0) legalMoves.push({ sR: r, sC: c, dR: sR, dC: sC });
+                                }
+                                sR += v[0]; sC += v[1];
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        if(legalJumps.length > 0) {
+            let j = legalJumps[Math.floor(Math.random() * legalJumps.length)];
+            boardData[j.dR][j.dC] = boardData[j.sR][j.sC]; boardData[j.sR][j.sC] = null; boardData[j.vR][j.vC] = null; 
+        } else if(legalMoves.length > 0) {
+            let m = legalMoves[Math.floor(Math.random() * legalMoves.length)];
+            boardData[m.dR][m.dC] = boardData[m.sR][m.sC]; boardData[m.sR][m.sC] = null;
+        }
+        executeTurnRotationProtocol();
+    }
+</script>
+</body>
+</html>
